@@ -1,6 +1,10 @@
 import type { Request, Response } from "express";
 
-import { loginUser, registerUser } from "../services/auth.service.js";
+import {
+  getAuthenticatedUser,
+  loginUser,
+  registerUser,
+} from "../services/auth.service.js";
 import type { LoginInput, RegisterInput } from "../types/auth.js";
 
 export const postRegister = async (
@@ -21,6 +25,14 @@ export const postLogin = async (
   res.status(200).json({ data: await loginUser(input) });
 };
 
-export const getMe = (_req: Request, res: Response): void => {
-  res.status(200).json({ data: { identity: res.locals.auth } });
+export const getMe = async (_req: Request, res: Response): Promise<void> => {
+  const auth = res.locals.auth;
+
+  if (!auth) {
+    throw new Error("La ruta /me requiere el middleware authenticate.");
+  }
+
+  res.status(200).json({
+    data: { user: await getAuthenticatedUser(auth.userId) },
+  });
 };

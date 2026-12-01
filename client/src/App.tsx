@@ -1,16 +1,31 @@
-import { useCallback, useEffect, useState, type FormEvent } from "react";
-import { ApiHttpError, apiRequest } from "./api.js";
-import CreateTaskForm from "./CreateTaskForm.js";
-import type {
-  ApiEnvelope,
-  LoginData,
-  Task,
-  TaskListResponse,
-  User,
-} from "./types.js";
+import { useCallback, useEffect, useState } from "react";
+import { Navigate, Route, Routes } from "react-router";
+import { ApiHttpError } from "./api.js";
+import { AuthPanel } from "./components/AuthPanel.js";
+import { TaskDetail } from "./components/TaskDetail.js";
+import { TaskFilters } from "./components/TaskFilters.js";
+import { TaskForm } from "./components/TaskForm.js";
+import { TaskList } from "./components/TaskList.js";
+import {
+  createTask,
+  deleteTask,
+  getMe,
+  listTasks,
+  login,
+  register,
+  updateTask,
+} from "./task-api.js";
+import type { PaginationMeta, Task, TaskListQuery, User } from "./types.js";
 
 const TOKEN_KEY = "task-api.access-token";
-const PAGE_SIZE = 10;
+const INITIAL_QUERY: TaskListQuery = {
+  page: 1,
+  limit: 5,
+  status: "",
+  search: "",
+  sortBy: "createdAt",
+  order: "desc",
+};
 
 const messageFrom = (error: unknown): string => {
   if (error instanceof ApiHttpError) {
@@ -26,16 +41,14 @@ const isCurrentSession = (accessToken: string): boolean =>
   sessionStorage.getItem(TOKEN_KEY) === accessToken;
 
 export default function App() {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
   const [token, setToken] = useState<string | null>(() =>
     sessionStorage.getItem(TOKEN_KEY),
   );
   const [user, setUser] = useState<User | null>(null);
   const [tasks, setTasks] = useState<Task[]>([]);
-  const [message, setMessage] = useState(
-    "Inicia sesión para consultar tus tareas.",
-  );
+  const [meta, setMeta] = useState<PaginationMeta | null>(null);
+  const [query, setQuery] = useState<TaskListQuery>(INITIAL_QUERY);
+  const [message, setMessage] = useState("Inicia sesión o crea una cuenta.");
   const [busy, setBusy] = useState(false);
 
   const clearSession = useCallback((): void => {
@@ -43,33 +56,20 @@ export default function App() {
     setToken(null);
     setUser(null);
     setTasks([]);
+    setMeta(null);
   }, []);
 
-  const loadProtectedData = useCallback(
-    async (accessToken: string): Promise<void> => {
+  const handleUnauthorized = useCallback((): void => {
+    clearSession();
+    setMessage("La sesión expiró. Inicia sesión otra vez.");
+  }, [clearSession]);
+
+  const run = useCallback(
+    async (operation: () => Promise<void>): Promise<void> => {
+      setBusy(true);
       try {
-        setBusy(true);
-
-        const [meResponse, taskResponse] = await Promise.all([
-          apiRequest<ApiEnvelope<{ user: User }>>(
-            "/api/auth/me",
-            {},
-            accessToken,
-          ),
-          apiRequest<TaskListResponse>(
-            `/api/tasks?limit=${PAGE_SIZE}&sortBy=createdAt&order=desc`,
-            {},
-            accessToken,
-          ),
-        ]);
-
-        if (!isCurrentSession(accessToken)) return;
-
-        setUser(meResponse.data.user);
-        setTasks(taskResponse.data);
-        setMessage(`Se recuperaron ${taskResponse.meta.total} tareas.`);
+        await operation();
       } catch (error: unknown) {
-        if (!isCurrentSession(accessToken)) return;
         if (error instanceof ApiHttpError && error.status === 401) {
           clearSession();
         }
@@ -81,54 +81,128 @@ export default function App() {
     [clearSession],
   );
 
-  useEffect(() => {
-    if (token) void loadProtectedData(token);
-  }, [loadProtectedData, token]);
+  const loadTasks = useCallback(
+    async (
+      accessToken: string,
+      selectedQuery: TaskListQuery,
+    ): Promise<void> => {
+      const response = await listTasks(selectedQuery, accessToken);
 
-  const handleLogin = async (
-    event: FormEvent<HTMLFormElement>,
-  ): Promise<void> => {
-    event.preventDefault();
-    setBusy(true);
-    setMessage("Comprobando credenciales...");
+      if (!isCurrentSession(accessToken)) return;
 
-    try {
-      const response = await apiRequest<ApiEnvelope<LoginData>>(
-        "/api/auth/login",
-        { method: "POST", body: JSON.stringify({ email, password }) },
+      setTasks(response.data);
+      setMeta(response.meta);
+      setMessage(
+        `Se muestran ${response.data.length} de ${response.meta.total} tareas.`,
       );
-      sessionStorage.setItem(TOKEN_KEY, response.data.accessToken);
-      setToken(response.data.accessToken);
-      setPassword("");
-    } catch (error: unknown) {
-      setMessage(messageFrom(error));
-      setBusy(false);
-    }
+    },
+    [],
+  );
+
+  const loadSession = useCallback(
+    async (accessToken: string): Promise<void> => {
+      await run(async () => {
+        const me = await getMe(accessToken);
+
+        if (!isCurrentSession(accessToken)) return;
+
+        setUser(me.data.user);
+        await loadTasks(accessToken, INITIAL_QUERY);
+      });
+    },
+    [loadTasks, run],
+  );
+
+  useEffect(() => {
+    if (token) void loadSession(token);
+  }, [loadSession, token]);
+
+  const saveToken = (accessToken: string): void => {
+    sessionStorage.setItem(TOKEN_KEY, accessToken);
+    setToken(accessToken);
   };
 
-  const handleCreate = async (title: string): Promise<boolean> => {
-    if (!token) return false;
+  const handleLogin = async (
+    email: string,
+    password: string,
+  ): Promise<void> => {
+    await run(async () => {
+      const response = await login(email, password);
+      saveToken(response.data.accessToken);
+      setMessage("Sesión iniciada correctamente.");
+    });
+  };
 
-    try {
-      const response = await apiRequest<ApiEnvelope<Task>>(
-        "/api/tasks",
-        { method: "POST", body: JSON.stringify({ title }) },
-        token,
-      );
+  const handleRegister = async (
+    name: string,
+    email: string,
+    password: string,
+    confirmPassword: string,
+  ): Promise<void> => {
+    await run(async () => {
+      await register(name, email, password, confirmPassword);
+      const response = await login(email, password);
+      saveToken(response.data.accessToken);
+      setMessage("Cuenta creada. La sesión quedó iniciada.");
+    });
+  };
 
-      if (!isCurrentSession(token)) return false;
+  const refresh = async (selectedQuery = query): Promise<void> => {
+    if (!token) return;
+    await run(() => loadTasks(token, selectedQuery));
+  };
 
-      setTasks((current) => [response.data, ...current].slice(0, PAGE_SIZE));
-      setMessage(`Tarea creada: ${response.data.title}`);
-      return true;
-    } catch (error: unknown) {
-      if (!isCurrentSession(token)) return false;
-      if (error instanceof ApiHttpError && error.status === 401) {
-        clearSession();
-      }
-      setMessage(messageFrom(error));
-      return false;
+  const handleCreate = async (title: string): Promise<void> => {
+    if (!token) return;
+    await run(async () => {
+      await createTask({ title }, token);
+      const firstPage = { ...query, page: 1 };
+      setQuery(firstPage);
+      await loadTasks(token, firstPage);
+      setMessage("La tarea se creó correctamente.");
+    });
+  };
+
+  const handleRename = async (task: Task, title: string): Promise<void> => {
+    if (!token) return;
+    await run(async () => {
+      await updateTask(task.id, { title }, token);
+      await loadTasks(token, query);
+      setMessage("El título se actualizó correctamente.");
+    });
+  };
+
+  const handleToggle = async (task: Task): Promise<void> => {
+    if (!token) return;
+    await run(async () => {
+      const status = task.status === "pending" ? "completed" : "pending";
+      await updateTask(task.id, { status }, token);
+      await loadTasks(token, query);
+      setMessage("El estado se actualizó correctamente.");
+    });
+  };
+
+  const handleDelete = async (task: Task): Promise<void> => {
+    if (!token || !window.confirm(`¿Eliminar la tarea “${task.title}”?`)) {
+      return;
     }
+
+    await run(async () => {
+      await deleteTask(task.id, token);
+      // Si era la única tarea de la página, regresa a la anterior.
+      const page =
+        tasks.length === 1 && query.page > 1 ? query.page - 1 : query.page;
+      const next = { ...query, page };
+      setQuery(next);
+      await loadTasks(token, next);
+      setMessage("La tarea se eliminó correctamente.");
+    });
+  };
+
+  const changePage = async (page: number): Promise<void> => {
+    const next = { ...query, page };
+    setQuery(next);
+    await refresh(next);
   };
 
   const handleLogout = (): void => {
@@ -140,95 +214,100 @@ export default function App() {
     <main className="page-shell">
       <header className="page-header">
         <div>
-          <p className="eyebrow">EC3 F2 A11</p>
+          <p className="eyebrow">EC3 F3 A12</p>
           <h1>Task API Client</h1>
-          <p>Integración inicial de React con una API protegida por JWT.</p>
+          <p>Cliente CRUD integrado con la API de producción.</p>
         </div>
         {token && <button onClick={handleLogout}>Cerrar sesión</button>}
       </header>
 
       {!token ? (
-        <section className="panel login-panel" aria-labelledby="login-title">
-          <h2 id="login-title">Iniciar sesión</h2>
-          <form onSubmit={(event) => void handleLogin(event)}>
-            <label htmlFor="email">Correo electrónico</label>
-            <input
-              id="email"
-              type="email"
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
-              autoComplete="username"
-              required
-            />
-            <label htmlFor="password">Contraseña</label>
-            <input
-              id="password"
-              type="password"
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-              autoComplete="current-password"
-              required
-            />
-            <button type="submit" disabled={busy}>
-              {busy ? "Ingresando..." : "Ingresar"}
-            </button>
-          </form>
-        </section>
+        <AuthPanel
+          busy={busy}
+          onLogin={handleLogin}
+          onRegister={handleRegister}
+        />
       ) : (
-        <section className="workspace" aria-busy={busy}>
-          <article className="panel">
-            <h2>Identidad autenticada</h2>
-            {user ? (
-              <dl>
-                <div>
-                  <dt>Nombre</dt>
-                  <dd>{user.name}</dd>
-                </div>
-                <div>
-                  <dt>Correo</dt>
-                  <dd>{user.email}</dd>
-                </div>
-                <div>
-                  <dt>Rol</dt>
-                  <dd>{user.role}</dd>
-                </div>
-              </dl>
-            ) : (
-              <p>Validando el token...</p>
-            )}
-          </article>
-          <article className="panel">
-            <div className="section-heading">
-              <h2>Tareas recuperadas</h2>
-              <button
-                onClick={() => void loadProtectedData(token)}
-                disabled={busy}
-              >
-                Actualizar
-              </button>
+        <section aria-busy={busy}>
+          <article className="panel identity-panel">
+            <div>
+              <h2>{user ? `Hola, ${user.name}` : "Validando tu sesión..."}</h2>
+              {user && (
+                <p>
+                  {user.email} · rol <strong>{user.role}</strong>
+                </p>
+              )}
             </div>
-            <CreateTaskForm
+            <button
+              className="secondary"
+              onClick={() => void refresh()}
               disabled={busy}
-              onCreate={handleCreate}
-              onInvalid={setMessage}
-            />
-            {tasks.length === 0 ? (
-              <p>No hay tareas para mostrar.</p>
-            ) : (
-              <ul className="task-list">
-                {tasks.map((task) => (
-                  <li key={task.id}>
-                    <span>{task.title}</span>
-                    <strong>{task.status}</strong>
-                  </li>
-                ))}
-              </ul>
-            )}
+            >
+              Actualizar
+            </button>
           </article>
+
+          <Routes>
+            <Route
+              path="/"
+              element={
+                <article className="panel">
+                  <h2>Gestionar tareas</h2>
+                  <TaskForm busy={busy} onCreate={handleCreate} />
+                  <hr />
+                  <TaskFilters
+                    value={query}
+                    busy={busy}
+                    onChange={setQuery}
+                    onApply={() => refresh()}
+                  />
+                  <TaskList
+                    tasks={tasks}
+                    canDelete={user?.role === "admin"}
+                    busy={busy}
+                    onRename={handleRename}
+                    onToggle={handleToggle}
+                    onDelete={handleDelete}
+                  />
+                  {meta && (
+                    <nav
+                      className="pagination"
+                      aria-label="Paginación de tareas"
+                    >
+                      <button
+                        className="secondary"
+                        disabled={busy || !meta.hasPreviousPage}
+                        onClick={() => void changePage(meta.page - 1)}
+                      >
+                        Anterior
+                      </button>
+                      <span>
+                        Página {meta.page} de {Math.max(meta.totalPages, 1)}
+                      </span>
+                      <button
+                        className="secondary"
+                        disabled={busy || !meta.hasNextPage}
+                        onClick={() => void changePage(meta.page + 1)}
+                      >
+                        Siguiente
+                      </button>
+                    </nav>
+                  )}
+                </article>
+              }
+            />
+            <Route
+              path="/tasks/:id"
+              element={
+                <TaskDetail token={token} onUnauthorized={handleUnauthorized} />
+              }
+            />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
         </section>
       )}
 
-      <p className="status-message" role="status">
+      <p className="status-message" role="status" aria-live="polite">
         {message}
       </p>
     </main>

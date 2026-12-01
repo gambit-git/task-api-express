@@ -1,0 +1,52 @@
+$ pnpm check && pnpm lint && pnpm test:unit && pnpm test && pnpm build && pnpm client:check && pnpm client:build
+$ tsc --noEmit && tsc -p tsconfig.test.json --noEmit
+$ eslint .
+$ tsx --test tests/task.services.test.ts
+✔ the model applies defaults and trims text (4.3075ms)
+✔ the model rejects blank, long and invalid values (1.0365ms)
+✔ description is optional (0.2366ms)
+✔ priority defaults to medium and accepts only low, medium and high (0.3365ms)
+✔ validatePriority is optional and rejects unknown values (0.1871ms)
+✔ validateTaskUpdate allows partial updates and rejects bad bodies (0.5756ms)
+✔ validateTaskQuery applies defaults and normalizes valid values (0.294ms)
+✔ validateTaskQuery rejects unknown, repeated and invalid parameters (0.2564ms)
+✔ validateTaskQuery accepts ISO 8601 ranges and rejects bad ones (0.929ms)
+✔ listTasks applies $gte and $lte to createdAt in find and count (0.5295ms)
+✔ listTasks builds a safe query and a coherent meta (0.253ms)
+✔ listTasks reports an empty collection without neighbor pages (0.1339ms)
+✔ a storage failure becomes 503 DATABASE_UNAVAILABLE without internals (0.3811ms)
+✔ validateId accepts only 24-character hexadecimal ObjectIds (0.1563ms)
+✔ validateDescription handles missing, valid and too long values (0.1023ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 558.9317
+$ vitest run
+
+ RUN  v5.0.4 C:/proyectos/task-api-express
+
+
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  23:41:18
+   Duration  816ms (import 82%, tests 9%, transform 8%, setup 1%)
+
+$ tsc
+$ pnpm --dir client check
+$ tsc -b --pretty false
+$ pnpm --dir client build
+$ tsc -b && vite build
+vite v8.3.4 building client environment for production...
+transforming...
+✓ 18 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.51 kB │ gzip:  0.31 kB
+dist/assets/index-ppHT_Gh7.css    1.89 kB │ gzip:  0.90 kB
+dist/assets/index-ECJyvxm-.js   224.90 kB │ gzip: 70.63 kB
+
+✓ built in 92ms

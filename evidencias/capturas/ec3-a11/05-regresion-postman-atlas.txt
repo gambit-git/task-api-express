@@ -1,0 +1,36 @@
+$ tsx src/scripts/set-user-role.ts a11.mx4b****@example.com admin
+Conexión con MongoDB establecida.
+Rol actualizado: a11.mx4b****@example.com ahora es admin.
+$ tsx src/scripts/set-user-role.ts a11.mx4b****@example.com user
+Conexión con MongoDB establecida.
+Rol actualizado: a11.mx4b****@example.com ahora es user.
+01 OpenAPI en JSON (200) | 200 |  | 
+02 Swagger UI (200) | 200 |  | 
+03 Salud y cabeceras (200) | 200 |  | 
+04 Registrar usuario (201) | 201 |  | 
+05 Login como user (200) | 200 |  | 
+06 Sin token (401) | 401 | AUTHENTICATION_REQUIRED | 15c6b0fa-53f5-4456-bd41-14827b90bd5c
+07 Token sin Bearer (401) | 401 | INVALID_AUTHORIZATION_HEADER | 948096a1-6a95-4314-8100-47ac204b5760
+08 Token inventado (401) | 401 | INVALID_TOKEN | 56cbddc8-4087-4653-b697-dda91f4786d3
+09 Crear tarea (201) | 201 |  | 
+10 Consulta combinada (200) | 200 |  | 
+11 Consultar por id (200) | 200 |  | 
+12 Actualizar tarea (200) | 200 |  | 
+13 Completar tarea (200) | 200 |  | 
+14 Mi identidad (200) | 200 |  | 
+15 Mi identidad sin token (401) | 401 | AUTHENTICATION_REQUIRED | 3aa20f0c-af30-4c7a-8efb-0d2f3e3f038d
+16 Crear solo con título desde el origen React (201) | 201 |  | 
+17 Título vacío (422) | 422 | VALIDATION_ERROR | 853a3ad8-fc45-40bc-bf98-498d3f62edbe
+18 Consulta inválida (422) | 422 | QUERY_VALIDATION_ERROR | de0c1d37-c7c6-4390-b597-0297aa0aadee
+19 Id inválido (400) | 400 | INVALID_ID | be2d3787-ed78-4b88-badd-620e2fb96bbf
+20 Content-Type incorrecto (415) | 415 | UNSUPPORTED_MEDIA_TYPE | 70cd7188-dfd8-40f9-a108-f1b0fa73f1d9
+21 Tarea inexistente (404) | 404 | TASK_NOT_FOUND | 7bbc3100-c3c9-4de9-9dd1-ac2d43ef7377
+22 Eliminar como user (403) | 403 | FORBIDDEN | 8f111348-c0ce-4a38-b533-eeb6123e7b09
+23 Login como admin (200) | 200 |  | 
+24 Eliminar como admin (204) | 204 |  | 
+25 Eliminar tarea del desafío como admin (204) | 204 |  | 
+26 CORS origen permitido (200) | 200 |  | 
+27 CORS origen no permitido (200) | 200 |  | 
+28 Límite de intentos (429) | 429 | AUTH_RATE_LIMIT_EXCEEDED | c981080b-cde7-47d2-a32a-d1a1a488ab1c
+29 Mi identidad no consume el límite (200) | 200 |  | 
+peticiones 39 aserciones 43 fallidas 0

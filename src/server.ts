@@ -50,8 +50,10 @@ const startServer = async (): Promise<void> => {
       dbName: env.mongodbDbName,
     });
 
-    const server = app.listen(env.port, () => {
-      console.log(`API disponible en http://localhost:${env.port}`);
+    const server = app.listen(env.port, "0.0.0.0", () => {
+      console.log(
+        `API ${env.app.appVersion} disponible en ${env.app.publicApiUrl} (puerto ${env.port})`,
+      );
     });
 
     registerShutdown(server);

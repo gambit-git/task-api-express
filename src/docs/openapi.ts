@@ -1,3 +1,4 @@
+import { loadAppConfig } from "../config/env.js";
 import { MAX_PASSWORD_BYTES, MIN_PASSWORD_CHARACTERS } from "../types/auth.js";
 import { TASK_PRIORITIES, TASK_STATUSES } from "../models/task.js";
 import { USER_ROLES } from "../models/user.js";
@@ -10,6 +11,8 @@ import {
   TASK_SORT_FIELDS,
   TASK_SORT_ORDERS,
 } from "../types/task-query.js";
+
+const appConfig = loadAppConfig();
 
 const jsonContent = (schema: string) => ({
   "application/json": {
@@ -57,14 +60,22 @@ export const openApiDocument: Record<string, unknown> = {
   openapi: "3.1.0",
   info: {
     title: "Task API Express",
-    version: "1.0.0",
+    version: appConfig.appVersion,
     description:
       "API REST para gestionar tareas con autenticación JWT y autorización " +
       "por roles. Todas las respuestas incluyen el encabezado X-Request-Id. " +
       "Un error inesperado responde 500 INTERNAL_ERROR con el mismo formato " +
       "de error.",
   },
-  servers: [{ url: "http://localhost:3000", description: "Entorno local" }],
+  servers: [
+    {
+      url: appConfig.publicApiUrl,
+      description:
+        appConfig.nodeEnv === "production"
+          ? "Entorno de producción"
+          : "Entorno local",
+    },
+  ],
   tags: [
     { name: "Health", description: "Comprobación del servicio" },
     { name: "Auth", description: "Registro, acceso e identidad autenticada" },
@@ -317,8 +328,15 @@ export const openApiDocument: Record<string, unknown> = {
     schemas: {
       Health: {
         type: "object",
-        required: ["status"],
-        properties: { status: { type: "string", const: "ok" } },
+        required: ["status", "version", "environment"],
+        properties: {
+          status: { type: "string", const: "ok" },
+          version: { type: "string", examples: ["1.0.0"] },
+          environment: {
+            type: "string",
+            enum: ["development", "test", "production"],
+          },
+        },
       },
       DatabaseHealth: {
         type: "object",

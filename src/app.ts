@@ -1,6 +1,7 @@
 import express from "express";
 import swaggerUi from "swagger-ui-express";
 
+import { loadAppConfig } from "./config/env.js";
 import { openApiDocument } from "./docs/openapi.js";
 
 import { errorHandler } from "./middlewares/error.middleware.js";
@@ -17,7 +18,10 @@ import { taskRouter } from "./routes/task.routes.js";
 
 export const app = express();
 
+const { trustProxyHops } = loadAppConfig();
+
 app.disable("x-powered-by");
+if (trustProxyHops > 0) app.set("trust proxy", trustProxyHops);
 app.use(requestIdMiddleware);
 app.get("/api-docs.json", documentationSecurityHeaders, (_req, res): void => {
   res.status(200).json(openApiDocument);

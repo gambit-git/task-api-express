@@ -17,6 +17,7 @@
   "engines": {
     "node": "^22.12.0 || ^24.0.0 || >=26.0.0"
   },
+  "packageManager": "pnpm@12.9.1",
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@types/cors": "2.8.19",
@@ -40,7 +41,7 @@
     "lint": "eslint .",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:unit": "tsx --test tests/task.services.test.ts",
+    "test:unit": "tsx --test tests/task.services.test.ts tests/config.test.ts",
     "build": "tsc",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
@@ -48,7 +49,9 @@
     "client:dev": "pnpm --dir client dev",
     "client:check": "pnpm --dir client check",
     "client:build": "pnpm --dir client build",
-    "verify": "pnpm check && pnpm lint && pnpm test:unit && pnpm test && pnpm build && pnpm client:check && pnpm client:build"
+    "client:test": "pnpm --dir client test",
+    "smoke:release": "node scripts/smoke-release.mjs",
+    "verify": "pnpm check && pnpm lint && pnpm test:unit && pnpm test && pnpm build && pnpm client:check && pnpm client:test && pnpm client:build"
   },
   "dependencies": {
     "bcryptjs": "3.0.3",

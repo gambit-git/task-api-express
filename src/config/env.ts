@@ -48,6 +48,33 @@ export const loadJwtConfig = (): JwtConfig => {
   };
 };
 
+const readNonNegativeInteger = (name: string, fallback: number): number => {
+  const value = Number(process.env[name]?.trim() || fallback);
+  if (!Number.isInteger(value) || value < 0) {
+    throw new Error(
+      `${name} debe ser un número entero mayor o igual que cero.`,
+    );
+  }
+  return value;
+};
+
+// Acepta solo protocolo, dominio y puerto; quita la diagonal final.
+const readOrigin = (name: string, value: string): string => {
+  let url: URL;
+  try {
+    url = new URL(value);
+  } catch {
+    throw new Error(`${name} debe ser una URL absoluta válida.`);
+  }
+  if (url.protocol !== "http:" && url.protocol !== "https:") {
+    throw new Error(`${name} debe utilizar http o https.`);
+  }
+  if (url.pathname !== "/" || url.search !== "" || url.hash !== "") {
+    throw new Error(`${name} debe incluir solo protocolo, dominio y puerto.`);
+  }
+  return url.origin;
+};
+
 const readPositiveInteger = (name: string, fallback: number): number => {
   const value = Number(process.env[name]?.trim() || fallback);
   if (!Number.isInteger(value) || value < 1) {
@@ -64,7 +91,10 @@ export interface SecurityConfig {
 
 export const loadSecurityConfig = (): SecurityConfig => {
   return {
-    corsOrigin: requireEnvironmentVariable("CORS_ORIGIN"),
+    corsOrigin: readOrigin(
+      "CORS_ORIGIN",
+      requireEnvironmentVariable("CORS_ORIGIN"),
+    ),
     authRateLimitWindowMs: readPositiveInteger(
       "AUTH_RATE_LIMIT_WINDOW_MS",
       900_000,
@@ -73,7 +103,45 @@ export const loadSecurityConfig = (): SecurityConfig => {
   };
 };
 
+export type NodeEnvironment = "development" | "test" | "production";
+
+export interface AppConfig {
+  nodeEnv: NodeEnvironment;
+  appVersion: string;
+  publicApiUrl: string;
+  trustProxyHops: number;
+}
+
+const readNodeEnvironment = (): NodeEnvironment => {
+  const value = process.env.NODE_ENV?.trim() || "development";
+  if (value !== "development" && value !== "test" && value !== "production") {
+    throw new Error("NODE_ENV debe ser development, test o production.");
+  }
+  return value;
+};
+
+export const loadAppConfig = (): AppConfig => {
+  const nodeEnv = readNodeEnvironment();
+  const configured = process.env.PUBLIC_API_URL?.trim();
+
+  // En producción la URL pública es obligatoria; en local se deduce del puerto.
+  if (nodeEnv === "production" && !configured) {
+    throw new Error("Falta la variable de entorno PUBLIC_API_URL.");
+  }
+
+  return {
+    nodeEnv,
+    appVersion: process.env.APP_VERSION?.trim() || "1.0.0",
+    publicApiUrl: readOrigin(
+      "PUBLIC_API_URL",
+      configured || `http://localhost:${readPort()}`,
+    ),
+    trustProxyHops: readNonNegativeInteger("TRUST_PROXY_HOPS", 0),
+  };
+};
+
 export interface EnvironmentConfig {
+  app: AppConfig;
   port: number;
   mongodbUri: string;
   mongodbDbName: string;
@@ -83,6 +151,7 @@ export interface EnvironmentConfig {
 
 export const loadEnvironment = (): EnvironmentConfig => {
   return {
+    app: loadAppConfig(),
     port: readPort(),
     mongodbUri: requireEnvironmentVariable("MONGODB_URI"),
     mongodbDbName: requireEnvironmentVariable("MONGODB_DB_NAME"),

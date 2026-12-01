@@ -19,6 +19,11 @@ const corsOptions: CorsOptions = {
 
 export const securityHeaders = helmet();
 
+// Solo para /api-docs y /api-docs.json: Swagger UI no necesita relajar el resto.
+export const documentationSecurityHeaders = helmet({
+  contentSecurityPolicy: false,
+});
+
 export const corsPolicy = cors(corsOptions);
 
 export const authRateLimiter = rateLimit({

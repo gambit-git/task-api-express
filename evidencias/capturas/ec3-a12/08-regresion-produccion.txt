@@ -1,0 +1,37 @@
+$ tsx src/scripts/set-user-role.ts a12.mx69****@example.com admin
+Conexión con MongoDB establecida.
+Rol actualizado: a12.mx69****@example.com ahora es admin.
+$ tsx src/scripts/set-user-role.ts a12.mx69****@example.com user
+Conexión con MongoDB establecida.
+Rol actualizado: a12.mx69****@example.com ahora es user.
+01 OpenAPI en JSON (200) | 200 |  | 
+02 Swagger UI (200) | 200 |  | 
+03 Salud de la base de datos (200) | 200 |  | 
+04 Salud y cabeceras (200) | 200 |  | 
+05 Registrar usuario (201) | 201 |  | 
+06 Login como user (200) | 200 |  | 
+07 Sin token (401) | 401 | AUTHENTICATION_REQUIRED | d3b244cc-0e6d-4540-82d4-88bb7823ca99
+08 Token sin Bearer (401) | 401 | INVALID_AUTHORIZATION_HEADER | 218fb07d-e570-4283-af90-725926cf4672
+09 Token inventado (401) | 401 | INVALID_TOKEN | 303561e5-9cdc-419c-a945-c0389f5e04d2
+10 Crear tarea (201) | 201 |  | 
+11 Consulta combinada (200) | 200 |  | 
+12 Consultar por id (200) | 200 |  | 
+13 Actualizar tarea (200) | 200 |  | 
+14 Completar tarea (200) | 200 |  | 
+15 Mi identidad (200) | 200 |  | 
+16 Mi identidad sin token (401) | 401 | AUTHENTICATION_REQUIRED | c78daee9-e0f5-49cf-92d9-66f18bdb78b6
+17 Crear solo con título desde el origen React (201) | 201 |  | 
+18 Título vacío (422) | 422 | VALIDATION_ERROR | 52b08f75-327d-47cd-ad76-39223dd20f81
+19 Consulta inválida (422) | 422 | QUERY_VALIDATION_ERROR | f87d8d27-c83b-403f-aa69-caa919b91b59
+20 Id inválido (400) | 400 | INVALID_ID | 4f28e2cc-295d-4c51-ad1d-f3f903b41693
+21 Content-Type incorrecto (415) | 415 | UNSUPPORTED_MEDIA_TYPE | ed6e6e3d-a0e2-4a32-a3dc-9de34af96395
+22 Tarea inexistente (404) | 404 | TASK_NOT_FOUND | b3f95458-a88a-42d9-a2f6-2fbfa64bec97
+23 Eliminar como user (403) | 403 | FORBIDDEN | f40bf94d-e5be-440a-83f6-e0bac6ec0fc5
+24 Login como admin (200) | 200 |  | 
+25 Eliminar como admin (204) | 204 |  | 
+26 Eliminar tarea del desafío como admin (204) | 204 |  | 
+27 CORS origen permitido (200) | 200 |  | 
+28 CORS origen no permitido (200) | 200 |  | 
+29 Límite de intentos (429) | 429 | AUTH_RATE_LIMIT_EXCEEDED | 0f5f464c-0cb6-4f75-9b60-1d37bd9ce6f1
+30 Mi identidad no consume el límite (200) | 200 |  | 
+peticiones 40 aserciones 45 fallidas 0

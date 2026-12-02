@@ -1,0 +1,7 @@
+$ node scripts/smoke-release.mjs
+✓ API 1.0.0 en ambiente production
+✓ MongoDB conectado
+✓ Inicio de sesión correcto
+✓ Identidad autenticada correcta
+✓ Lista protegida disponible (5 elementos recibidos)
+Prueba de humo finalizada sin exponer la contraseña ni el token.

@@ -1,0 +1,67 @@
+$ pnpm check && pnpm lint && pnpm test:unit && pnpm test && pnpm build && pnpm client:check && pnpm client:test && pnpm client:build
+$ tsc --noEmit && tsc -p tsconfig.test.json --noEmit
+$ eslint .
+$ tsx --test tests/task.services.test.ts tests/config.test.ts
+✔ local environment deduces defaults from the port (4.1523ms)
+✔ production requires an explicit PUBLIC_API_URL (1.8495ms)
+✔ invalid environment values are rejected before serving traffic (1.2554ms)
+✔ CORS_ORIGIN accepts only an exact origin and drops the final slash (1.923ms)
+✔ the model applies defaults and trims text (13.3874ms)
+✔ the model rejects blank, long and invalid values (3.1021ms)
+✔ description is optional (0.9456ms)
+✔ priority defaults to medium and accepts only low, medium and high (1.217ms)
+✔ validatePriority is optional and rejects unknown values (0.4993ms)
+✔ validateTaskUpdate allows partial updates and rejects bad bodies (1.4688ms)
+✔ validateTaskQuery applies defaults and normalizes valid values (0.9929ms)
+✔ validateTaskQuery rejects unknown, repeated and invalid parameters (0.7124ms)
+✔ validateTaskQuery accepts ISO 8601 ranges and rejects bad ones (3.0605ms)
+✔ listTasks applies $gte and $lte to createdAt in find and count (2.7818ms)
+✔ listTasks builds a safe query and a coherent meta (0.7681ms)
+✔ listTasks reports an empty collection without neighbor pages (0.3515ms)
+✔ a storage failure becomes 503 DATABASE_UNAVAILABLE without internals (1.1812ms)
+✔ validateId accepts only 24-character hexadecimal ObjectIds (0.535ms)
+✔ validateDescription handles missing, valid and too long values (0.3098ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1516.3083
+$ vitest run
+
+ RUN  v5.0.4 C:/proyectos/task-api-express
+
+
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  23:53:43
+   Duration  7.21s (import 90%, transform 7%, tests 2%)
+
+$ tsc
+$ pnpm --dir client check
+$ tsc -b --pretty false
+$ pnpm --dir client test
+$ vitest run
+
+ RUN  v5.0.4 C:/proyectos/task-api-express/client
+
+
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  23:53:58
+   Duration  598ms (tests 38%, import 33%, transform 21%, worker 8%)
+
+$ pnpm --dir client build
+$ tsc -b && vite build
+vite v8.3.4 building client environment for production...
+transforming...
+✓ 28 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.51 kB │ gzip:  0.31 kB
+dist/assets/index-DXDcuWZU.css    3.18 kB │ gzip:  1.27 kB
+dist/assets/index-CTxxXVIG.js   266.38 kB │ gzip: 84.37 kB
+
+✓ built in 418ms

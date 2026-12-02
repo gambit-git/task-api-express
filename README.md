@@ -213,7 +213,7 @@ Verificadas el 2026-12-01:
 - API: https://task-api-express-gambit.onrender.com
 - Swagger UI: https://task-api-express-gambit.onrender.com/api-docs
 - Cliente React: https://task-client-react-gambit.onrender.com
-- Liberación: pendiente (`v1.0.0`)
+- Liberación: https://github.com/gambit-git/task-api-express/releases/tag/v1.0.0
 
 ## Consulta del listado
 

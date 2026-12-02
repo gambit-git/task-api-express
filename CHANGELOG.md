@@ -6,9 +6,7 @@
 
 - Vista de detalle de tarea en `/tasks/:id` con React Router, que consulta `GET /api/tasks/:id`, muestra carga, resultado, 401 y 404, y ofrece un enlace para volver a la lista.
 
-## [1.0.0] - pendiente de liberación
-
-> Escribe aquí la fecha real cuando se cree la etiqueta `v1.0.0`.
+## [1.0.0] - 2026-12-02
 
 ### Agregado
 

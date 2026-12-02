@@ -46,7 +46,7 @@ En PowerShell usa `Copy-Item` en lugar de `cp`. `pnpm install` instala la API y 
 | `APP_VERSION`               | Versión que informan `/health` y OpenAPI (por defecto `1.0.0`)                    |
 | `PORT`                      | Puerto del servidor (por defecto 3000; Render lo asigna)                          |
 | `PUBLIC_API_URL`            | URL pública de la API. Obligatoria en producción; en local se deduce del puerto   |
-| `TRUST_PROXY_HOPS`          | Proxies de confianza delante de Express: `0` en local, `1` en Render              |
+| `TRUST_PROXY_HOPS`          | Proxies de confianza delante de Express: `0` en local, `3` en Render              |
 | `MONGODB_URI`               | Cadena de conexión de Atlas (secreto)                                             |
 | `MONGODB_DB_NAME`           | Nombre de la base de datos (`task_api`)                                           |
 | `JWT_SECRET`                | Clave para firmar los tokens, de al menos 32 bytes aleatorios (secreto)           |
@@ -208,10 +208,11 @@ El plan gratuito de Render duerme el servicio tras un rato sin tráfico: la prim
 
 ### URLs de producción
 
-Se completarán después de desplegar y verificar:
+Verificadas el 2026-12-01:
 
-- API y Swagger UI: pendiente (`/api-docs`)
-- Cliente React: pendiente
+- API: https://task-api-express-gambit.onrender.com
+- Swagger UI: https://task-api-express-gambit.onrender.com/api-docs
+- Cliente React: https://task-client-react-gambit.onrender.com
 - Liberación: pendiente (`v1.0.0`)
 
 ## Consulta del listado
